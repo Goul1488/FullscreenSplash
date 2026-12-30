@@ -1,0 +1,1 @@
+Скопируй сюда amlmod.h, logger.h и остальные заголовки из репозитория RusJJ/AndroidModLoader (папка include/mod).

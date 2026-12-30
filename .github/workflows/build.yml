@@ -1,0 +1,33 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+
+      - name: Get AML headers and sources
+        run: |
+          git clone --depth 1 https://github.com/RusJJ/AndroidModLoader /tmp/aml
+          H=$(dirname "$(find /tmp/aml -name amlmod.h | head -n1)")
+          cp -r "$H"/. jni/include/mod/
+          for f in config.cpp logger.cpp; do
+            [ -f jni/include/mod/$f ] || cp "$(find /tmp/aml -name $f | head -n1)" jni/include/mod/
+          done
+          ls jni/include/mod
+
+      - name: ndk-build
+        run: |
+          "$ANDROID_NDK_LATEST_HOME/ndk-build" \
+            NDK_PROJECT_PATH=. \
+            APP_BUILD_SCRIPT=jni/Android.mk \
+            NDK_APPLICATION_MK=jni/Application.mk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FullscreenSplash
+          path: libs/*/libFullscreenSplash.so
